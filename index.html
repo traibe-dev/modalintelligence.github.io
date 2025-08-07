@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAC Communication App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4A90E2;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 8px 16px;
+            border: 2px solid #4A90E2;
+            background: white;
+            color: #4A90E2;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .control-btn:hover {
+            background: #4A90E2;
+            color: white;
+        }
+
+        .control-btn.active {
+            background: #4A90E2;
+            color: white;
+        }
+
+        .sentence-display {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sentence-text {
+            font-size: 24px;
+            line-height: 1.4;
+            min-height: 40px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px dashed #ddd;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .sentence-word {
+            background: #4A90E2;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 18px;
+        }
+
+        .sentence-word .remove {
+            cursor: pointer;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .sentence-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 48px;
+        }
+
+        .speak-btn {
+            background: #28A745;
+            color: white;
+        }
+
+        .speak-btn:hover {
+            background: #218838;
+        }
+
+        .clear-btn {
+            background: #DC3545;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #c82333;
+        }
+
+        .save-btn {
+            background: #FFC107;
+            color: #333;
+        }
+
+        .save-btn:hover {
+            background: #e0a800;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+
+        .categories {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            min-width: 200px;
+            flex: 0 0 200px;
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .category-btn {
+            padding: 12px 16px;
+            border: 2px solid #E3F2FD;
+            background: #F5F5F5;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .category-btn:hover {
+            background: #E3F2FD;
+            border-color: #4A90E2;
+        }
+
+        .category-btn.active {
+            background: #4A90E2;
+            color: white;
+            border-color: #4A90E2;
+        }
+
+        .symbols-grid {
+            flex: 1;
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .symbols-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .symbol-card {
+            background: #f8f9fa;
+            border: 3px solid transparent;
+            border-radius: 16px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            min-height: 120px;
+            position: relative;
+        }
+
+        .symbol-card:hover {
+            background: #E3F2FD;
+            border-color: #4A90E2;
+            transform: translateY(-2px);
+        }
+
+        .symbol-card:active {
+            transform: translateY(0);
+        }
+
+        .symbol-icon {
+            font-size: 48px;
+            line-height: 1;
+        }
+
+        .symbol-image {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+
+        .customize-overlay {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(74, 144, 226, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .symbol-card:hover .customize-overlay {
+            opacity: 1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .upload-section {
+            margin-bottom: 25px;
+        }
+
+        .upload-area {
+            border: 3px dashed #4A90E2;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: #e3f2fd;
+            border-color: #1976d2;
+        }
+
+        .upload-area.dragover {
+            background: #e3f2fd;
+            border-color: #1976d2;
+            transform: scale(1.02);
+        }
+
+        .upload-text {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .image-preview {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 12px;
+            border: 2px solid #ddd;
+            object-fit: cover;
+        }
+
+        .image-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background: #4A90E2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #357abd;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #4A90E2;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .symbol-text {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            word-wrap: break-word;
+        }
+
+        .quick-phrases {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .quick-phrases-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .phrases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .phrase-btn {
+            padding: 12px 16px;
+            background: #F0F8FF;
+            border: 2px solid #E3F2FD;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        .phrase-btn:hover {
+            background: #E3F2FD;
+            border-color: #4A90E2;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .categories {
+                flex: none;
+                min-width: auto;
+            }
+
+            .category-list {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+
+            .category-btn {
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .symbols-container {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+                gap: 10px;
+            }
+
+            .sentence-text {
+                font-size: 20px;
+            }
+
+            .sentence-actions {
+                justify-content: center;
+            }
+        }
+
+        .accessibility-high-contrast {
+            background: #000 !important;
+            color: #fff !important;
+        }
+
+        .accessibility-high-contrast .symbol-card {
+            background: #333 !important;
+            border-color: #fff !important;
+            color: #fff !important;
+        }
+
+        .accessibility-high-contrast .symbol-text {
+            color: #fff !important;
+        }
+
+        .scanning-highlight {
+            animation: scanPulse 1s infinite;
+        }
+
+        @keyframes scanPulse {
+            0%, 100% { 
+                background: #FFE082 !important; 
+                border-color: #FFA000 !important;
+            }
+            50% { 
+                background: #FFCC02 !important; 
+                border-color: #FF8F00 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="logo">🗣️ AAC Communication</div>
+            <div class="controls">
+                <button class="control-btn" onclick="toggleHighContrast()">High Contrast</button>
+                <button class="control-btn" onclick="toggleScanning()">Scanning Mode</button>
+                <button class="control-btn" onclick="adjustSize('increase')">A+</button>
+                <button class="control-btn" onclick="adjustSize('decrease')">A-</button>
+                <button class="control-btn" onclick="showImageManager()">📷 Photos</button>
+                <button class="control-btn" onclick="showSettings()">Settings</button>
+            </div>
+        </header>
+
+        <div class="sentence-display">
+            <div class="sentence-text" id="sentenceText">
+                <span style="color: #999; font-style: italic;">Start building your sentence...</span>
+            </div>
+            <div class="sentence-actions">
+                <button class="action-btn speak-btn" onclick="speakSentence()">
+                    🔊 Speak
+                </button>
+                <button class="action-btn clear-btn" onclick="clearSentence()">
+                    🗑️ Clear
+                </button>
+                <button class="action-btn save-btn" onclick="saveSentence()">
+                    💾 Save
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="categories">
+                <div class="category-title">Categories</div>
+                <div class="category-list">
+                    <button class="category-btn active" onclick="selectCategory('basic')" data-category="basic">
+                        <span>💬</span> Basic
+                    </button>
+                    <button class="category-btn" onclick="selectCategory('food')" data-category="food">
+                        <span>🍎</span> Food
+                    </button>
+                    <button class="category-btn" onclick="selectCategory('feelings')" data-category="feelings">
+                        <span>😊</span> Feelings
+                    </button>
+                    <button class="category-btn" onclick="selectCategory('actions')" data-category="actions">
+                        <span>🏃</span> Actions
+                    </button>
+                    <button class="category-btn" onclick="selectCategory('places')" data-category="places">
+                        <span>🏠</span> Places
+                    </button>
+                    <button class="category-btn" onclick="selectCategory('people')" data-category="people">
+                        <span>👨</span> People
+                    </button>
+                </div>
+            </div>
+
+            <div class="symbols-grid">
+                <div class="symbols-container" id="symbolsContainer">
+                    <!-- Symbols will be loaded here dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-phrases">
+            <div class="quick-phrases-title">Quick Phrases</div>
+            <div class="phrases-grid">
+                <button class="phrase-btn" onclick="speakPhrase('Hello, how are you?')">Hello, how are you?</button>
+                <button class="phrase-btn" onclick="speakPhrase('I need help please')">I need help please</button>
+                <button class="phrase-btn" onclick="speakPhrase('Thank you very much')">Thank you very much</button>
+                <button class="phrase-btn" onclick="speakPhrase('I want to go home')">I want to go home</button>
+                <button class="phrase-btn" onclick="speakPhrase('Can you repeat that?')">Can you repeat that?</button>
+                <button class="phrase-btn" onclick="speakPhrase('I am finished')">I am finished</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Customization Modal -->
+    <div id="photoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Customize Symbol</div>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <div class="upload-section">
+                <div class="upload-area" onclick="document.getElementById('photoInput').click()" 
+                     ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
+                    <div class="upload-text">📷 Click to upload photo</div>
+                    <div class="upload-subtext">or drag and drop image here</div>
+                </div>
+                <input type="file" id="photoInput" class="file-input" accept="image/*" onchange="handleFileSelect(event)">
+                
+                <div id="imagePreview" class="image-preview" style="display: none;">
+                    <img id="previewImage" class="preview-image" alt="Preview">
+                </div>
+            </div>
+
+            <div>
+                <label for="symbolText">Symbol Text:</label>
+                <input type="text" id="symbolText" class="text-input" placeholder="Enter text for this symbol">
+            </div>
+
+            <div class="image-actions">
+                <button class="btn-primary" onclick="saveCustomSymbol()">Save Symbol</button>
+                <button class="btn-secondary" onclick="resetToEmoji()">Reset to Emoji</button>
+                <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Manager Modal -->
+    <div id="imageManagerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Photo Library</div>
+                <button class="close-btn" onclick="closeImageManager()">&times;</button>
+            </div>
+            
+            <div class="upload-section">
+                <div class="upload-area" onclick="document.getElementById('bulkPhotoInput').click()">
+                    <div class="upload-text">📁 Upload Multiple Photos</div>
+                    <div class="upload-subtext">Select multiple images to add to your library</div>
+                </div>
+                <input type="file" id="bulkPhotoInput" class="file-input" accept="image/*" multiple onchange="handleBulkUpload(event)">
+            </div>
+
+            <div id="photoLibrary" class="symbols-container" style="max-height: 400px; overflow-y: auto;">
+                <!-- User's photo library will be displayed here -->
+            </div>
+
+            <div class="image-actions">
+                <button class="btn-secondary" onclick="closeImageManager()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentSentence = [];
+        let isScanning = false;
+        let scanningInterval;
+        let currentScanIndex = 0;
+        let fontSize = 1;
+        let highContrastMode = false;
+        let currentCustomizingSymbol = null;
+        let customSymbols = JSON.parse(localStorage.getItem('customSymbols') || '{}');
+        let photoLibrary = JSON.parse(localStorage.getItem('photoLibrary') || '[]');
+
+        // Symbol database
+        const symbolDatabase = {
+            basic: [
+                { text: 'I', icon: '👤' },
+                { text: 'you', icon: '👥' },
+                { text: 'want', icon: '❤️' },
+                { text: 'need', icon: '❗' },
+                { text: 'like', icon: '👍' },
+                { text: 'don\'t like', icon: '👎' },
+                { text: 'yes', icon: '✅' },
+                { text: 'no', icon: '❌' },
+                { text: 'please', icon: '🙏' },
+                { text: 'thank you', icon: '🙇' },
+                { text: 'hello', icon: '👋' },
+                { text: 'goodbye', icon: '✋' },
+                { text: 'help', icon: '🆘' },
+                { text: 'stop', icon: '🛑' },
+                { text: 'go', icon: '➡️' },
+                { text: 'come', icon: '👈' }
+            ],
+            food: [
+                { text: 'eat', icon: '🍽️' },
+                { text: 'drink', icon: '🥤' },
+                { text: 'water', icon: '💧' },
+                { text: 'milk', icon: '🥛' },
+                { text: 'juice', icon: '🧃' },
+                { text: 'apple', icon: '🍎' },
+                { text: 'banana', icon: '🍌' },
+                { text: 'bread', icon: '🍞' },
+                { text: 'sandwich', icon: '🥪' },
+                { text: 'pizza', icon: '🍕' },
+                { text: 'hamburger', icon: '🍔' },
+                { text: 'hot', icon: '🔥' },
+                { text: 'cold', icon: '🧊' },
+                { text: 'hungry', icon: '🤤' },
+                { text: 'thirsty', icon: '🥵' },
+                { text: 'finished', icon: '✅' }
+            ],
+            feelings: [
+                { text: 'happy', icon: '😊' },
+                { text: 'sad', icon: '😢' },
+                { text: 'angry', icon: '😠' },
+                { text: 'scared', icon: '😨' },
+                { text: 'excited', icon: '🤩' },
+                { text: 'tired', icon: '😴' },
+                { text: 'sick', icon: '🤒' },
+                { text: 'hurt', icon: '🤕' },
+                { text: 'love', icon: '💕' },
+                { text: 'worried', icon: '😟' },
+                { text: 'surprised', icon: '😮' },
+                { text: 'confused', icon: '😕' },
+                { text: 'proud', icon: '😌' },
+                { text: 'embarrassed', icon: '😳' },
+                { text: 'calm', icon: '😌' },
+                { text: 'frustrated', icon: '😤' }
+            ],
+            actions: [
+                { text: 'play', icon: '🎮' },
+                { text: 'work', icon: '💼' },
+                { text: 'sleep', icon: '💤' },
+                { text: 'walk', icon: '🚶' },
+                { text: 'run', icon: '🏃' },
+                { text: 'sit', icon: '🪑' },
+                { text: 'stand', icon: '🧍' },
+                { text: 'look', icon: '👀' },
+                { text: 'listen', icon: '👂' },
+                { text: 'read', icon: '📖' },
+                { text: 'write', icon: '✍️' },
+                { text: 'watch', icon: '📺' },
+                { text: 'dance', icon: '💃' },
+                { text: 'sing', icon: '🎤' },
+                { text: 'draw', icon: '🎨' },
+                { text: 'clean', icon: '🧽' }
+            ],
+            places: [
+                { text: 'home', icon: '🏠' },
+                { text: 'school', icon: '🏫' },
+                { text: 'work', icon: '🏢' },
+                { text: 'hospital', icon: '🏥' },
+                { text: 'park', icon: '🌳' },
+                { text: 'store', icon: '🏪' },
+                { text: 'restaurant', icon: '🍽️' },
+                { text: 'bathroom', icon: '🚻' },
+                { text: 'bedroom', icon: '🛏️' },
+                { text: 'kitchen', icon: '👩‍🍳' },
+                { text: 'outside', icon: '🌞' },
+                { text: 'inside', icon: '🏠' },
+                { text: 'car', icon: '🚗' },
+                { text: 'bus', icon: '🚌' },
+                { text: 'here', icon: '📍' },
+                { text: 'there', icon: '👉' }
+            ],
+            people: [
+                { text: 'mom', icon: '👩' },
+                { text: 'dad', icon: '👨' },
+                { text: 'brother', icon: '👦' },
+                { text: 'sister', icon: '👧' },
+                { text: 'grandma', icon: '👵' },
+                { text: 'grandpa', icon: '👴' },
+                { text: 'teacher', icon: '👩‍🏫' },
+                { text: 'doctor', icon: '👩‍⚕️' },
+                { text: 'friend', icon: '👫' },
+                { text: 'baby', icon: '👶' },
+                { text: 'boy', icon: '👦' },
+                { text: 'girl', icon: '👧' },
+                { text: 'man', icon: '👨' },
+                { text: 'woman', icon: '👩' },
+                { text: 'person', icon: '🧑' },
+                { text: 'family', icon: '👨‍👩‍👧‍👦' }
+            ]
+        };
+
+        // Initialize app
+        function init() {
+            selectCategory('basic');
+            loadUserPreferences();
+        }
+
+        // Category selection
+        function selectCategory(category) {
+            // Update active category button
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-category="${category}"]`).classList.add('active');
+
+            // Load symbols for category
+            loadSymbols(category);
+        }
+
+        // Load symbols for category
+        function loadSymbols(category) {
+            const container = document.getElementById('symbolsContainer');
+            const symbols = symbolDatabase[category] || [];
+
+            container.innerHTML = '';
+            symbols.forEach((symbol, index) => {
+                const symbolKey = `${category}_${index}`;
+                const customSymbol = customSymbols[symbolKey];
+                
+                const card = document.createElement('div');
+                card.className = 'symbol-card';
+                card.setAttribute('data-scan-index', index);
+                card.setAttribute('data-symbol-key', symbolKey);
+                
+                let iconHtml = '';
+                if (customSymbol && customSymbol.image) {
+                    iconHtml = `<img src="${customSymbol.image}" class="symbol-image" alt="${customSymbol.text || symbol.text}">`;
+                } else {
+                    iconHtml = `<div class="symbol-icon">${symbol.icon}</div>`;
+                }
+                
+                const displayText = customSymbol?.text || symbol.text;
+                
+                card.innerHTML = `
+                    ${iconHtml}
+                    <div class="symbol-text">${displayText}</div>
+                    <button class="customize-overlay" onclick="openCustomizeModal('${symbolKey}', event)">✏️</button>
+                `;
+                card.onclick = (e) => {
+                    if (!e.target.classList.contains('customize-overlay')) {
+                        addToSentence(displayText, customSymbol?.image || symbol.icon);
+                    }
+                };
+                container.appendChild(card);
+            });
+        }
+
+        // Add word to sentence
+        function addToSentence(text, iconOrImage) {
+            const isImage = iconOrImage.startsWith('data:') || iconOrImage.startsWith('http') || iconOrImage.startsWith('blob:');
+            currentSentence.push({ text, icon: iconOrImage, isImage });
+            updateSentenceDisplay();
+        }
+
+        // Update sentence display
+        function updateSentenceDisplay() {
+            const sentenceText = document.getElementById('sentenceText');
+            
+            if (currentSentence.length === 0) {
+                sentenceText.innerHTML = '<span style="color: #999; font-style: italic;">Start building your sentence...</span>';
+            } else {
+                sentenceText.innerHTML = currentSentence.map((word, index) => {
+                    let iconHtml = '';
+                    if (word.isImage) {
+                        iconHtml = `<img src="${word.icon}" style="width: 20px; height: 20px; border-radius: 4px; object-fit: cover;" alt="">`;
+                    } else {
+                        iconHtml = word.icon;
+                    }
+                    
+                    return `
+                        <span class="sentence-word">
+                            ${iconHtml} ${word.text}
+                            <span class="remove" onclick="removeFromSentence(${index})">×</span>
+                        </span>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Remove word from sentence
+        function removeFromSentence(index) {
+            currentSentence.splice(index, 1);
+            updateSentenceDisplay();
+        }
+
+        // Clear sentence
+        function clearSentence() {
+            currentSentence = [];
+            updateSentenceDisplay();
+        }
+
+        // Speak sentence
+        function speakSentence() {
+            if (currentSentence.length === 0) return;
+
+            const text = currentSentence.map(word => word.text).join(' ');
+            speakText(text);
+        }
+
+        // Speak quick phrase
+        function speakPhrase(text) {
+            speakText(text);
+        }
+
+        // Text-to-speech function
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.8;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('Text-to-speech not supported in this browser');
+            }
+        }
+
+        // Save sentence to quick phrases
+        function saveSentence() {
+            if (currentSentence.length === 0) return;
+
+            const text = currentSentence.map(word => word.text).join(' ');
+            const savedPhrases = JSON.parse(localStorage.getItem('savedPhrases') || '[]');
+            
+            if (!savedPhrases.includes(text)) {
+                savedPhrases.push(text);
+                localStorage.setItem('savedPhrases', JSON.stringify(savedPhrases));
+                
+                // Add to quick phrases display
+                const phrasesGrid = document.querySelector('.phrases-grid');
+                const phraseBtn = document.createElement('button');
+                phraseBtn.className = 'phrase-btn';
+                phraseBtn.textContent = text;
+                phraseBtn.onclick = () => speakPhrase(text);
+                phrasesGrid.appendChild(phraseBtn);
+            }
+        }
+
+        // Accessibility functions
+        function toggleHighContrast() {
+            highContrastMode = !highContrastMode;
+            document.body.classList.toggle('accessibility-high-contrast', highContrastMode);
+            
+            const btn = event.target;
+            btn.classList.toggle('active', highContrastMode);
+        }
+
+        function adjustSize(direction) {
+            if (direction === 'increase' && fontSize < 1.5) {
+                fontSize += 0.1;
+            } else if (direction === 'decrease' && fontSize > 0.8) {
+                fontSize -= 0.1;
+            }
+            
+            document.documentElement.style.fontSize = (fontSize * 16) + 'px';
+        }
+
+        function toggleScanning() {
+            isScanning = !isScanning;
+            const btn = event.target;
+            btn.classList.toggle('active', isScanning);
+            
+            if (isScanning) {
+                startScanning();
+            } else {
+                stopScanning();
+            }
+        }
+
+        function startScanning() {
+            const symbolCards = document.querySelectorAll('.symbol-card');
+            if (symbolCards.length === 0) return;
+
+            currentScanIndex = 0;
+            scanningInterval = setInterval(() => {
+                // Remove highlight from all cards
+                symbolCards.forEach(card => card.classList.remove('scanning-highlight'));
+                
+                // Highlight current card
+                if (symbolCards[currentScanIndex]) {
+                    symbolCards[currentScanIndex].classList.add('scanning-highlight');
+                }
+                
+                currentScanIndex = (currentScanIndex + 1) % symbolCards.length;
+            }, 1500);
+
+            // Listen for spacebar or enter key to select
+            document.addEventListener('keydown', handleScanSelection);
+        }
+
+        function stopScanning() {
+            if (scanningInterval) {
+                clearInterval(scanningInterval);
+                scanningInterval = null;
+            }
+            
+            // Remove all highlights
+            document.querySelectorAll('.symbol-card').forEach(card => {
+                card.classList.remove('scanning-highlight');
+            });
+            
+            document.removeEventListener('keydown', handleScanSelection);
+        }
+
+        function handleScanSelection(event) {
+            if (event.code === 'Space' || event.code === 'Enter') {
+                event.preventDefault();
+                const highlightedCard = document.querySelector('.scanning-highlight');
+                if (highlightedCard) {
+                    highlightedCard.click();
+                }
+            }
+        }
+
+        // Photo customization functions
+        function openCustomizeModal(symbolKey, event) {
+            event.stopPropagation();
+            currentCustomizingSymbol = symbolKey;
+            
+            const [category, index] = symbolKey.split('_');
+            const originalSymbol = symbolDatabase[category][parseInt(index)];
+            const customSymbol = customSymbols[symbolKey];
+            
+            document.getElementById('symbolText').value = customSymbol?.text || originalSymbol.text;
+            
+            const modal = document.getElementById('photoModal');
+            modal.classList.add('show');
+            
+            // Clear previous preview
+            const preview = document.getElementById('imagePreview');
+            preview.style.display = 'none';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('photoModal');
+            modal.classList.remove('show');
+            currentCustomizingSymbol = null;
+            
+            // Clear form
+            document.getElementById('symbolText').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('photoInput').value = '';
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('dragover');
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('dragover');
+            
+            const files = event.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('image/')) {
+                processImageFile(files[0]);
+            }
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                processImageFile(file);
+            }
+        }
+
+        function processImageFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                const preview = document.getElementById('imagePreview');
+                const previewImage = document.getElementById('previewImage');
+                
+                previewImage.src = imageData;
+                preview.style.display = 'block';
+                
+                // Store temporarily for saving
+                window.tempImageData = imageData;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveCustomSymbol() {
+            if (!currentCustomizingSymbol) return;
+            
+            const text = document.getElementById('symbolText').value.trim();
+            if (!text) {
+                alert('Please enter text for this symbol');
+                return;
+            }
+            
+            const customData = { text };
+            
+            if (window.tempImageData) {
+                customData.image = window.tempImageData;
+                
+                // Add to photo library if not already there
+                if (!photoLibrary.some(photo => photo.data === window.tempImageData)) {
+                    photoLibrary.push({
+                        id: Date.now(),
+                        data: window.tempImageData,
+                        name: text,
+                        uploaded: new Date().toISOString()
+                    });
+                    localStorage.setItem('photoLibrary', JSON.stringify(photoLibrary));
+                }
+            }
+            
+            customSymbols[currentCustomizingSymbol] = customData;
+            localStorage.setItem('customSymbols', JSON.stringify(customSymbols));
+            
+            // Reload symbols to show changes
+            const activeCategory = document.querySelector('.category-btn.active').dataset.category;
+            loadSymbols(activeCategory);
+            
+            closeModal();
+        }
+
+        function resetToEmoji() {
+            if (!currentCustomizingSymbol) return;
+            
+            delete customSymbols[currentCustomizingSymbol];
+            localStorage.setItem('customSymbols', JSON.stringify(customSymbols));
+            
+            // Reload symbols to show changes
+            const activeCategory = document.querySelector('.category-btn.active').dataset.category;
+            loadSymbols(activeCategory);
+            
+            closeModal();
+        }
+
+        // Image Manager functions
+        function showImageManager() {
+            const modal = document.getElementById('imageManagerModal');
+            modal.classList.add('show');
+            loadPhotoLibrary();
+        }
+
+        function closeImageManager() {
+            const modal = document.getElementById('imageManagerModal');
+            modal.classList.remove('show');
+        }
+
+        function handleBulkUpload(event) {
+            const files = Array.from(event.target.files);
+            let processedCount = 0;
+            
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const imageData = e.target.result;
+                        const fileName = file.name.replace(/\.[^/.]+$/, ""); // Remove extension
+                        
+                        // Add to photo library
+                        photoLibrary.push({
+                            id: Date.now() + Math.random(),
+                            data: imageData,
+                            name: fileName,
+                            uploaded: new Date().toISOString()
+                        });
+                        
+                        processedCount++;
+                        if (processedCount === files.length) {
+                            localStorage.setItem('photoLibrary', JSON.stringify(photoLibrary));
+                            loadPhotoLibrary();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function loadPhotoLibrary() {
+            const container = document.getElementById('photoLibrary');
+            container.innerHTML = '';
+            
+            if (photoLibrary.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">No photos uploaded yet</p>';
+                return;
+            }
+            
+            photoLibrary.forEach(photo => {
+                const photoCard = document.createElement('div');
+                photoCard.className = 'symbol-card';
+                photoCard.innerHTML = `
+                    <img src="${photo.data}" class="symbol-image" alt="${photo.name}">
+                    <div class="symbol-text">${photo.name}</div>
+                    <button class="customize-overlay" onclick="deletePhoto('${photo.id}', event)" style="background: #dc3545;">🗑️</button>
+                `;
+                container.appendChild(photoCard);
+            });
+        }
+
+        function deletePhoto(photoId, event) {
+            event.stopPropagation();
+            if (confirm('Delete this photo from your library?')) {
+                photoLibrary = photoLibrary.filter(photo => photo.id !== photoId);
+                localStorage.setItem('photoLibrary', JSON.stringify(photoLibrary));
+                loadPhotoLibrary();
+            }
+        }
+
+        // Load user preferences
+        function loadUserPreferences() {
+            const savedPhrases = JSON.parse(localStorage.getItem('savedPhrases') || '[]');
+            const phrasesGrid = document.querySelector('.phrases-grid');
+            
+            savedPhrases.forEach(text => {
+                const phraseBtn = document.createElement('button');
+                phraseBtn.className = 'phrase-btn';
+                phraseBtn.textContent = text;
+                phraseBtn.onclick = () => speakPhrase(text);
+                phrasesGrid.appendChild(phraseBtn);
+            });
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (event) => {
+            if (event.ctrlKey || event.metaKey) {
+                switch(event.code) {
+                    case 'KeyS':
+                        event.preventDefault();
+                        speakSentence();
+                        break;
+                    case 'KeyC':
+                        event.preventDefault();
+                        clearSentence();
+                        break;
+                    case 'Equal':
+                        event.preventDefault();
+                        adjustSize('increase');
+                        break;
+                    case 'Minus':
+                        event.preventDefault();
+                        adjustSize('decrease');
+                        break;
+                }
+            }
+        });
+
+		function showSettings() {
+					alert('Settings panel would open here. Features could include:\n\n• Voice selection and speed\n• Symbol size customization\n• Color theme selection\n• Import/export vocabulary\n• User profile management\n• Switch access configuration');
+				}
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const photoModal = document.getElementById('photoModal');
+            const imageManagerModal = document.getElementById('imageManagerModal');
+            
+            if (event.target === photoModal) {
+                closeModal();
+            }
+            if (event.target === imageManagerModal) {
+                closeImageManager();
+            }
+        }
+
+        // Initialize app when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
